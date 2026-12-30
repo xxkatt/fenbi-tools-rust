@@ -6,16 +6,16 @@ pub const UI_STATE_STORAGE_KEY: &str = "fenbi.ui_state";
 
 pub fn default_appearance() -> Map<String, Value> {
     let mut map = Map::new();
-    map.insert("color".into(), json!("#ffffff"));
-    map.insert("backgroundColor".into(), json!("#21222b"));
+    map.insert("color".into(), json!("#bcbec4"));
+    map.insert("backgroundColor".into(), json!("#1e1f22"));
     map.insert("answerMode".into(), json!("all"));
     map.insert("needLineThrough".into(), json!(false));
     map.insert("fontSize".into(), json!(12));
-    map.insert("correctColor".into(), json!("#30c9a1"));
-    map.insert("wrongColor".into(), json!("#ff4d4f"));
-    map.insert("buttonBorderColor".into(), json!("#ffffff"));
-    map.insert("canvasBrushColor".into(), json!("#ff0000"));
-    map.insert("canvasBrushWidth".into(), json!(3));
+    map.insert("correctColor".into(), json!("#5fad65"));
+    map.insert("wrongColor".into(), json!("#c75450"));
+    map.insert("buttonBorderColor".into(), json!("#393b40"));
+    map.insert("canvasBrushColor".into(), json!("#d26b6b"));
+    map.insert("canvasBrushWidth".into(), json!(2));
     map
 }
 
@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(merged["answerMode"], "single");
         assert_eq!(merged["needLineThrough"], true);
         assert_eq!(merged["color"], "#112233");
-        assert_eq!(merged["backgroundColor"], "#21222b");
+        assert_eq!(merged["backgroundColor"], "#1e1f22");
         assert_eq!(merged["correctColor"], "green");
         assert!(merged.get("unknown").is_none());
     }

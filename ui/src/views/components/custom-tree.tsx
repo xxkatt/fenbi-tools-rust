@@ -11,22 +11,20 @@ export function CustomTree({ treeData }: { treeData: DataNode[] }) {
     if (!selectedNodes?.node?.children) return;
 
     setExpandedKeys((prev) => {
-      // 如果已展开，则关闭
       if (prev?.includes(key)) {
         return prev.filter((k) => k !== key);
       }
-
-      // 如果未展开，则展开
       return [...prev, key];
     });
   };
 
   return (
     <Tree
+      blockNode
       showIcon
       switcherIcon={<DownOutlined />}
       treeData={treeData}
-      style={{ minWidth: 256, maxWidth: 300 }}
+      style={{ width: "100%" }}
       onSelect={onSelect}
       expandedKeys={expandedKeys}
       onExpand={(keys) => setExpandedKeys(keys)}

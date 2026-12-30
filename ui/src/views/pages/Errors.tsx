@@ -172,7 +172,7 @@ export const Errors = ({ collection = false }: { collection?: boolean }) => {
 
   return (
     <div className="detail_page">
-      <Spin tip="loading..." spinning={loading}>
+      <Spin tip="加载中..." spinning={loading}>
         <div className="question-container error-question-page">
           <div className="top-bar">
             <Button type="text" onClick={onBack}>

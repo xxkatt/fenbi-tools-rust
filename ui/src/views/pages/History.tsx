@@ -65,11 +65,13 @@ export const History = () => {
 
   return (
     <div>
-      <Spin tip="loading..." spinning={loading}>
-        <div className="menu-container">
-          <Button type="text" onClick={onBack}>
-            返回上一页
-          </Button>
+      <Spin tip="加载中..." spinning={loading}>
+        <div className="history-page">
+          <div>
+            <Button size="small" type="text" onClick={onBack}>
+              ‹ 返回
+            </Button>
+          </div>
           {historyList.map((item, index) => {
             return (
               <HistoryItem

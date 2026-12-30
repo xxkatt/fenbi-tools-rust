@@ -8,7 +8,7 @@ export const QuestionCount = (props: {
   const [open, setOpen] = React.useState<boolean>(false);
   const [currentIndex, setCurrentIndex] = React.useState<number>(-1);
 
-  const onRaioChange = (e: RadioChangeEvent) => {
+  const onRadioChange = (e: RadioChangeEvent) => {
     setCurrentIndex(e.target.value);
   };
 
@@ -17,17 +17,24 @@ export const QuestionCount = (props: {
   };
 
   return (
-    <div>
+    <>
       <Button
-        type="primary"
-        style={{ borderColor: "#ffffff" }}
+        size="small"
+        type="text"
+        style={{ fontSize: 11, opacity: 0.72, padding: "0 6px" }}
         onClick={() => setOpen(true)}
       >
-        设置每组出题数量
+        每组题量
       </Button>
       <Modal
         open={open}
-        title="设置"
+        centered
+        width="calc(100% - 24px)"
+        style={{ maxWidth: 320 }}
+        title="每组出题数量"
+        okText="确定"
+        cancelText="取消"
+        okButtonProps={{ disabled: currentIndex < 0 }}
         onOk={() => {
           if (currentIndex > -1) {
             onChange && onChange(currentIndex);
@@ -36,20 +43,24 @@ export const QuestionCount = (props: {
         }}
         onCancel={onCancel}
       >
-        <div>
-          <span>可设置每组出题数量（ps: 不查询之前设置）</span>
-          <Radio.Group onChange={onRaioChange}>
-            <Radio.Button value={5}>5</Radio.Button>
-            <Radio.Button value={10}>10</Radio.Button>
-            <Radio.Button value={15}>15</Radio.Button>
-            <Radio.Button value={20}>20</Radio.Button>
-            <Radio.Button value={25}>25</Radio.Button>
-            <Radio.Button value={30}>30</Radio.Button>
-            <Radio.Button value={35}>35</Radio.Button>
-            <Radio.Button value={40}>40</Radio.Button>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <span style={{ opacity: 0.75, fontSize: 12 }}>
+            选择每次练习的默认题量（不会覆盖历史未完成练习）
+          </span>
+          <Radio.Group
+            size="small"
+            value={currentIndex > -1 ? currentIndex : undefined}
+            onChange={onRadioChange}
+            style={{ display: "flex", flexWrap: "wrap", gap: 4 }}
+          >
+            {[5, 10, 15, 20, 25, 30, 35, 40].map((count) => (
+              <Radio.Button key={count} value={count}>
+                {count} 题
+              </Radio.Button>
+            ))}
           </Radio.Group>
         </div>
       </Modal>
-    </div>
+    </>
   );
 };

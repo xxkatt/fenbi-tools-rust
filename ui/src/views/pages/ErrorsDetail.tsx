@@ -257,7 +257,7 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
 
   return (
     <div className="detail_page">
-      <Spin tip="loading..." spinning={loading}>
+      <Spin tip="加载中..." spinning={loading}>
         <div className="question-container">
           <div className="top-bar">
             <Button type="text" onClick={onBack}>
@@ -276,8 +276,8 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
             )}
             {viewMode === "question" && (
               <Button
+                size="small"
                 type="primary"
-                style={{ borderColor: "white" }}
                 onClick={onSubmit}
               >
                 交卷
@@ -321,8 +321,8 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
 
           {viewMode === "question" && (
             <Button
+              size="small"
               type="primary"
-              style={{ borderColor: "white" }}
               onClick={onSubmit}
             >
               交卷

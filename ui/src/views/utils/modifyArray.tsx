@@ -1,4 +1,4 @@
-import { Button, Flex } from "antd";
+import { Button } from "antd";
 import { DataNode } from "antd/es/tree";
 import * as React from "react";
 import { CacheData, CategoryNode } from "../../shared/types";
@@ -33,25 +33,26 @@ export const modifyArrayToTree = (
     const actionBtn = (
       <Button
         size="small"
-        // style={{ marginLeft: 20 }}
+        type="text"
+        className="tree-row-action"
         onClick={(e) => {
-          e.stopPropagation(); // ❗ 防止触发 Tree 的展开行为
+          e.stopPropagation();
           callback && callback(item, cacheResult);
         }}
       >
-        {isContinue ? "继续练习" : "去练习"}
+        {isContinue ? "继续" : "练习"}
       </Button>
     );
 
-    // title 内容区域
     const title = (
-      <div>
-        <Flex justify="space-between" align="center" style={{ width: "100%" }}>
-          <span>
-            {item.name} ({item.answerCount}/{item.count})
+      <div className="tree-row-flex">
+        <span className="tree-row-name" title={`${item.name} (${item.answerCount}/${item.count})`}>
+          {item.name}
+          <span className="tree-row-count">
+            {item.answerCount}/{item.count}
           </span>
-          {actionBtn}
-        </Flex>
+        </span>
+        {actionBtn}
       </div>
     );
 

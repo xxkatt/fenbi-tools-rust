@@ -6,21 +6,21 @@ import { useVscodeMessage } from "../hooks/useVscodeMessage";
 export type TSetting = FenbiSetting;
 
 const applySettingStyles = (setting: TSetting) => {
-  const backgroundColor = setting.backgroundColor || "#21222b";
+  const backgroundColor = setting.backgroundColor || "#1e1f22";
   const root = document.documentElement;
-  root.style.setProperty("--primary-color", setting.color || "#ffffff");
+  root.style.setProperty("--primary-color", setting.color || "#bcbec4");
   root.style.setProperty("--primary-backgroundColor", backgroundColor);
   root.style.setProperty("--primary-fontSize", `${setting.fontSize || 12}px`);
   root.style.setProperty(
     "--answer-correct-color",
-    setting.correctColor || "#30c9a1",
+    setting.correctColor || "#5fad65",
   );
   root.style.setProperty(
     "--answer-wrong-color",
-    setting.wrongColor || "#ff4d4f",
+    setting.wrongColor || "#c75450",
   );
   const borderColor =
-    setting.buttonBorderColor || setting.cardBorderColor || "#ffffff";
+    setting.buttonBorderColor || setting.cardBorderColor || "#393b40";
   root.style.setProperty("--button-border-color", borderColor);
   root.style.setProperty("--card-border-color", borderColor);
 
@@ -34,17 +34,19 @@ const applySettingStyles = (setting: TSetting) => {
   }
 };
 
-// 默认值
+// 默认值（低对比度 IDE 隐蔽配色）
 const defaultSetting: TSetting = {
-  color: "#ffffff",
-  backgroundColor: "#ffffff",
+  color: "#bcbec4",
+  backgroundColor: "#1e1f22",
   categoryId: "xingce",
   answerMode: "all",
   needLineThrough: false,
   fontSize: 12,
-  correctColor: "#30c9a1",
-  wrongColor: "#ff4d4f",
-  buttonBorderColor: "#ffffff",
+  correctColor: "#5fad65",
+  wrongColor: "#c75450",
+  buttonBorderColor: "#393b40",
+  canvasBrushColor: "#d26b6b",
+  canvasBrushWidth: 2,
 };
 
 // Context

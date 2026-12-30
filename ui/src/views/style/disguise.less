@@ -5,15 +5,15 @@
   right: 0;
   bottom: 0;
   display: flex;
-  background: #1f1f1f;
-  color: #cccccc;
-  font-family: "SF Mono", Monaco, Menlo, Consolas, "Courier New", monospace;
-  font-size: 13px;
+  background: #1e1f22;
+  color: #bcbec4;
+  font-family: "JetBrains Mono", "SF Mono", Monaco, Menlo, Consolas, "Courier New", monospace;
+  font-size: 12px;
   z-index: 9999;
   user-select: none;
   cursor: default;
   overflow: hidden;
-  animation: disguise-fade-in 0.18s ease-out;
+  animation: disguise-fade-in 0.12s ease-out;
 }
 
 @keyframes disguise-fade-in {
@@ -26,13 +26,19 @@
 }
 
 .disguise-sidebar {
-  width: 240px;
-  background: #252526;
-  border-right: 1px solid #1b1b1b;
+  width: 210px;
+  background: #2b2d30;
+  border-right: 1px solid #1e1f22;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .disguise-sidebar {
+    display: none;
+  }
 }
 
 .disguise-sidebar-section {
@@ -393,12 +399,13 @@
 .disguise-statusbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: 22px;
-  background: #007acc;
-  color: #ffffff;
-  padding: 0 12px;
-  font-size: 12px;
+  background: #2b2d30;
+  border-top: 1px solid #393b40;
+  color: #868a91;
+  padding: 0 10px;
+  font-size: 11px;
   flex-shrink: 0;
   user-select: none;
 }

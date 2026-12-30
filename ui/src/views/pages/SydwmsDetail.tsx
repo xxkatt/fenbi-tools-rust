@@ -809,7 +809,7 @@ export const SydwmsDetail = () => {
 
   return (
     <div className="detail_page">
-      <Spin tip="loading..." spinning={loading}>
+      <Spin tip="加载中..." spinning={loading}>
         <div className="question-container">
           <div className="top-bar">
             <Button type="text" onClick={onBack}>
@@ -836,8 +836,8 @@ export const SydwmsDetail = () => {
               <Text>/ {questionCount || "-"}</Text>
             </Space>
             <Button
+              size="small"
               type="primary"
-              style={{ borderColor: "white" }}
               disabled={loading || !questionCount}
               onClick={onNextQuestion}
             >

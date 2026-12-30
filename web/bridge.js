@@ -52,11 +52,15 @@
   function updateAccountBar(signedIn) {
     lastSignedIn = Boolean(signedIn);
     const dot = getEl("fenbi-status-dot");
-    const status = getEl("fenbi-bar-status");
+    const accountBtn = getEl("fenbi-btn-account");
     const banner = getEl("fenbi-unsigned-banner");
     const clearBtn = getEl("fenbi-cookie-clear");
     if (dot) dot.setAttribute("data-signed-in", lastSignedIn ? "true" : "false");
-    if (status) status.textContent = lastSignedIn ? "已配置 Cookie" : "未配置 Cookie";
+    if (accountBtn) {
+      accountBtn.title = lastSignedIn
+        ? "已配置 Cookie（点击更新或清除）"
+        : "未配置 Cookie（点击设置）";
+    }
     if (banner) banner.hidden = lastSignedIn;
     if (clearBtn) clearBtn.hidden = !lastSignedIn;
   }
@@ -409,6 +413,7 @@
   function bindHostUi() {
     const accountBtn = getEl("fenbi-btn-account");
     const refreshBtn = getEl("fenbi-btn-refresh");
+    const settingsBtn = getEl("fenbi-btn-settings");
     const disguiseBtn = getEl("fenbi-btn-disguise");
     const bannerBtn = getEl("fenbi-banner-setup");
     const toast = getEl("fenbi-toast");
@@ -428,6 +433,11 @@
     if (refreshBtn) {
       refreshBtn.addEventListener("click", () => {
         void refreshWorkbench(false);
+      });
+    }
+    if (settingsBtn) {
+      settingsBtn.addEventListener("click", () => {
+        window.postMessage({ command: "openSettingsModal" }, "*");
       });
     }
     if (disguiseBtn) {

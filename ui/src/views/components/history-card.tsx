@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, Flex } from "antd";
+import { Button } from "antd";
 import { HistoryExercise } from "../types";
 
 const formatDate = (value?: number | string) => {
@@ -22,40 +22,38 @@ export const HistoryCard = (props: {
 }) => {
   const { onClick, data, goExercise } = props;
 
-  const _data = data.find((item) => item?.status == 0);
+  const unfinished = data.find((item) => item?.status == 0);
 
   return (
-    <div
-      className="card-border"
-      style={{
-        border: "1px solid var(--card-border-color)",
-        borderRadius: 5,
-        padding: 10,
-      }}
-    >
-      <Flex justify="space-between" align="center">
-        <span>练习历史</span>
+    <div className="history-card-compact">
+      <div className="history-card-head">
+        <span className="history-card-title">练习记录</span>
         <Button
-          type="primary"
-          style={{ borderColor: "var(--button-border-color)" }}
+          size="small"
+          type="text"
+          style={{ fontSize: 11, opacity: 0.72, padding: "0 6px" }}
           onClick={onClick}
         >
-          全部（最近15条）
+          最近15条 ›
         </Button>
-      </Flex>
-      {_data?.status == 0 && _data?.sheet?.type <= 3 ? (
-        <div>
-          <p>{_data?.sheet?.name}</p>
-          {/* <p>{_data?.sheet?.type == 1 ? "试卷" : "练习"}</p> */}
-          <p>创建时间：{formatDate(_data?.createdTime)}</p>
+      </div>
+      {unfinished?.status == 0 && unfinished?.sheet?.type <= 3 ? (
+        <div className="history-card-recent">
+          <div className="history-card-meta">
+            <div className="history-card-name" title={unfinished?.sheet?.name}>
+              {unfinished?.sheet?.name}
+            </div>
+            <div className="history-card-date">
+              {formatDate(unfinished?.createdTime)}
+            </div>
+          </div>
           <Button
-            type="primary"
-            style={{ borderColor: "var(--button-border-color)" }}
+            size="small"
             onClick={() => {
-              goExercise(_data);
+              goExercise(unfinished);
             }}
           >
-            继续做题
+            继续
           </Button>
         </div>
       ) : null}

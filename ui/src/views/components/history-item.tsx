@@ -13,38 +13,34 @@ export const HistoryItem = (props: {
   const navigate = useNavigate();
 
   return (
-    <div style={{ border: "1px solid #ffffff", borderRadius: 5, padding: 10 }}>
-      <Flex justify="space-between" align="center">
-        <div>
+    <div className="history-list-item">
+      <Flex justify="space-between" align="center" gap={8}>
+        <div style={{ minWidth: 0, flex: 1 }}>
           <p>{data?.sheet?.name}</p>
-          <p>{data?.sheet?.type == 1 ? "试卷" : "练习"}</p>
-          <p>创建时间：{dayjs(data?.createdTime).format("YYYY-MM-DD")}</p>
-          <p>
-            共{data?.questionCount}题,答对：{data?.correctCount}题
+          <p className="history-item-meta">
+            {data?.sheet?.type == 1 ? "试卷" : "练习"} ·{" "}
+            {dayjs(data?.createdTime).format("YYYY-MM-DD")} · 对{" "}
+            {data?.correctCount}/{data?.questionCount}
           </p>
         </div>
-        <div>
-          <Button
-            type="primary"
-            style={{ borderColor: "white" }}
-            onClick={() => {
-              if (data?.status == 1) {
-                navigate("/answer", {
-                  state: {
-                    id: data?.id,
-                    combineKey: data?.key,
-                    type: data?.sheet?.type,
-                  },
-                });
-
-                return;
-              }
-              goExercise(data);
-            }}
-          >
-            {data?.status == 1 ? "已完成" : "继续做题"}
-          </Button>
-        </div>
+        <Button
+          size="small"
+          onClick={() => {
+            if (data?.status == 1) {
+              navigate("/answer", {
+                state: {
+                  id: data?.id,
+                  combineKey: data?.key,
+                  type: data?.sheet?.type,
+                },
+              });
+              return;
+            }
+            goExercise(data);
+          }}
+        >
+          {data?.status == 1 ? "解析" : "继续"}
+        </Button>
       </Flex>
     </div>
   );

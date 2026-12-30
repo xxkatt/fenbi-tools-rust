@@ -40,10 +40,11 @@ export default function CanvasDrawing({
     <>
       {!showDraw && (
         <Button
+          size="small"
           className="draw_button"
           onClick={() => setShowDraw(true)}
         >
-          打开画板
+          画板
         </Button>
       )}
       {showDraw && <CanvasDraw onClose={() => setShowDraw(false)} />}
@@ -307,17 +308,18 @@ const CanvasDraw = ({ onClose }: { onClose: () => void }) => {
         />
       </div>
 
-      {/* 操作按钮固定在右上，但不干扰 canvas 滚动 */}
-      <div style={{ position: "fixed", top: 0, right: 0, zIndex: 999 }}>
+      {/* 操作按钮固定在右上，避开顶部宿主栏 */}
+      <div style={{ position: "fixed", top: 34, right: 10, zIndex: 999 }}>
         <Button
+          size="small"
           onClick={onClose}
           title="关闭画板 (Esc)"
           aria-keyshortcuts="Escape"
-          style={{ marginRight: 8 }}
+          style={{ marginRight: 6 }}
         >
           关闭画板
         </Button>
-        <Button onClick={clearCanvas}>清空</Button>
+        <Button size="small" onClick={clearCanvas}>清空</Button>
       </div>
     </>
   );
