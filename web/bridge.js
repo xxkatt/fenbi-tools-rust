@@ -389,7 +389,7 @@
     ) {
       return;
     }
-    const action = { KeyH: "toggleCanvas", KeyK: "toggleDisguise" }[event.code];
+    const action = { KeyK: "toggleDisguise" }[event.code];
     if (!action || !shortcuts.get(action)) return;
     event.preventDefault();
     if (!event.repeat) {

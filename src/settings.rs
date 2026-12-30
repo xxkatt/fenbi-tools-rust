@@ -14,8 +14,6 @@ pub fn default_appearance() -> Map<String, Value> {
     map.insert("correctColor".into(), json!("#5fad65"));
     map.insert("wrongColor".into(), json!("#c75450"));
     map.insert("buttonBorderColor".into(), json!("#393b40"));
-    map.insert("canvasBrushColor".into(), json!("#d26b6b"));
-    map.insert("canvasBrushWidth".into(), json!(2));
     map
 }
 
@@ -47,9 +45,8 @@ pub fn merge_appearance(current: &Value, update: &Value) -> Value {
             continue;
         }
         match key.as_str() {
-            "fontSize" | "canvasBrushWidth" => {
-                let fallback = if key == "fontSize" { 12 } else { 3 };
-                result.insert(key.clone(), json!(clamp_i64(number(value, fallback, &[]), 1, 96)));
+            "fontSize" => {
+                result.insert(key.clone(), json!(clamp_i64(number(value, 12, &[]), 1, 96)));
             }
             "needLineThrough" => {
                 result.insert(key.clone(), json!(flag(value, &[])));
@@ -133,7 +130,6 @@ mod tests {
             &base,
             &json!({
                 "fontSize": 200,
-                "canvasBrushWidth": 0,
                 "answerMode": "single",
                 "needLineThrough": true,
                 "color": "#112233",
@@ -143,7 +139,6 @@ mod tests {
             }),
         );
         assert_eq!(merged["fontSize"], 96);
-        assert_eq!(merged["canvasBrushWidth"], 1);
         assert_eq!(merged["answerMode"], "single");
         assert_eq!(merged["needLineThrough"], true);
         assert_eq!(merged["color"], "#112233");

@@ -45,8 +45,6 @@ const defaultSetting: TSetting = {
   correctColor: "#5fad65",
   wrongColor: "#c75450",
   buttonBorderColor: "#393b40",
-  canvasBrushColor: "#d26b6b",
-  canvasBrushWidth: 2,
 };
 
 // Context

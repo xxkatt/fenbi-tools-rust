@@ -9,11 +9,11 @@ description = """面向 OpenIDEA 的非官方粉笔学习辅助插件，使用 R
 - 作答体验：整页/逐题答题、单选/多选、选项排除线、暂停计时、题目图片自动代理加载、申论文字作答、交卷报告、答案解析及历史回看。
 - 错题与收藏：错题知识点树、分页重练（答对自动移出错题本）、收藏/取消收藏与收藏重练（不移除错题）、题目统计。
 - 申论与面试：申论历年真题预览（材料、参考答案、补充解析），面试题目、笔记、示范作答及内置 HLS 音视频解析播放。
-- 辅助工具：画板（Ctrl/Cmd+H）、伪装模式（Ctrl/Cmd+K）与自定义主题配色。
+- 辅助工具：伪装模式（Ctrl/Cmd+K，支持自动暂停计时）与自定义主题配色。
 
 使用方法：
 1. 在粉笔官网登录，进入所需题库并选好考试地区。
-2. 打开右侧「Fenbi」工具窗口，点击顶部「账号设置」或运行命令「Fenbi Tools: 设置粉笔 Cookie」填写自己的粉笔 Cookie（也可在「设置 › 插件 › Fenbi Tools」中填写）。
+2. 打开右侧「Fenbi」工具窗口，点击顶部「账号」或运行命令「Fenbi Tools: 设置粉笔 Cookie」填写自己的粉笔 Cookie（也可在「设置 › 插件 › Fenbi Tools」中填写）。
 3. Cookie 保存在系统钥匙串中，插件代码无法读回明文，仅在向粉笔官方接口发起请求时由宿主注入。
 
 免责声明：
@@ -27,7 +27,7 @@ change-notes = """0.1.0
 - 完整支持行测、申论、公安专业、事业编职测/公基、综合应用能力及面试题库
 - 支持知识点练习、快速练习、智能组卷、历年真题、错题分页重练、我的收藏、申论真题预览与面试音视频播放
 - 通过系统钥匙串安全保存 Cookie，内置图片与 HLS 媒体代理适配 OpenIDEA 沙箱 WebView
-- 支持画板、伪装模式与外观设置持久化"""
+- 支持伪装模式（自动暂停计时）与外观设置持久化"""
 categories = ["tools"]
 engines.openidea = "^1.19"
 wasm = "dist/plugin.wasm"
@@ -74,11 +74,6 @@ category = "Fenbi Tools"
 [[contributes.commands]]
 id = "toggle-disguise"
 title = "Fenbi Tools: 切换伪装模式"
-category = "Fenbi Tools"
-
-[[contributes.commands]]
-id = "toggle-canvas"
-title = "Fenbi Tools: 切换画板"
 category = "Fenbi Tools"
 
 [[contributes.menus]]

@@ -21,8 +21,6 @@ const STEALTH_PRESET: TSetting = {
   buttonBorderColor: "#393b40",
   correctColor: "#5fad65",
   wrongColor: "#c75450",
-  canvasBrushColor: "#d26b6b",
-  canvasBrushWidth: 2,
   fontSize: 12,
 };
 
@@ -32,8 +30,6 @@ const DIM_PRESET: TSetting = {
   buttonBorderColor: "#2c2e33",
   correctColor: "#4d8f55",
   wrongColor: "#a84a47",
-  canvasBrushColor: "#b86464",
-  canvasBrushWidth: 2,
   fontSize: 12,
 };
 
@@ -57,8 +53,6 @@ export const SettingsModal: React.FC = () => {
       wrongColor: setting.wrongColor || "#c75450",
       buttonBorderColor:
         setting.buttonBorderColor || setting.cardBorderColor || "#393b40",
-      canvasBrushColor: setting.canvasBrushColor || "#d26b6b",
-      canvasBrushWidth: Number(setting.canvasBrushWidth) || 2,
     });
     setOpen(true);
   }, [setting]);
@@ -102,8 +96,6 @@ export const SettingsModal: React.FC = () => {
       correctColor: draft.correctColor || "#5fad65",
       wrongColor: draft.wrongColor || "#c75450",
       buttonBorderColor: draft.buttonBorderColor || "#393b40",
-      canvasBrushColor: draft.canvasBrushColor || "#d26b6b",
-      canvasBrushWidth: Number(draft.canvasBrushWidth) || 2,
     };
     vscode.postMessage({
       command: "updateSettings",
@@ -215,21 +207,6 @@ export const SettingsModal: React.FC = () => {
                 }
               />
             </div>
-
-            <div className="stealth-settings-row">
-              <span className="stealth-settings-label">画板笔宽</span>
-              <InputNumber
-                size="small"
-                min={1}
-                max={20}
-                addonAfter="px"
-                value={Number(draft.canvasBrushWidth) || 2}
-                style={{ width: 100 }}
-                onChange={(value) =>
-                  updateDraft("canvasBrushWidth", Number(value) || 2)
-                }
-              />
-            </div>
           </div>
 
           <div className="stealth-settings-color-grid">
@@ -261,17 +238,6 @@ export const SettingsModal: React.FC = () => {
                 value={String(draft.buttonBorderColor || "#393b40")}
                 onChange={(c) =>
                   updateDraft("buttonBorderColor", c.toHexString())
-                }
-              />
-            </div>
-            <div className="stealth-settings-color-item">
-              <span className="stealth-settings-label">画笔</span>
-              <ColorPicker
-                size="small"
-                showText
-                value={String(draft.canvasBrushColor || "#d26b6b")}
-                onChange={(c) =>
-                  updateDraft("canvasBrushColor", c.toHexString())
                 }
               />
             </div>

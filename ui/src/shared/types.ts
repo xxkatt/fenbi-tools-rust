@@ -11,8 +11,6 @@ export interface FenbiSetting {
   wrongColor?: string;
   buttonBorderColor?: string;
   cardBorderColor?: string;
-  canvasBrushColor?: string;
-  canvasBrushWidth?: number;
   cookie?: string;
   [key: string]: unknown;
 }
@@ -460,7 +458,7 @@ export interface FavoriteQuizResponse {
   courseVOList?: FavoriteQuizResponseData["courseVOList"];
 }
 
-export const sidebarActions = ["toggleCanvas", "toggleDisguise"] as const;
+export const sidebarActions = ["toggleDisguise"] as const;
 export type SidebarAction = (typeof sidebarActions)[number];
 
 export interface WebviewRequestMessage<T = unknown> {

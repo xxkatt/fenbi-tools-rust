@@ -175,13 +175,6 @@ impl Plugin for FenbiPlugin {
                 }));
                 Ok(None)
             }
-            "toggle-canvas" => {
-                let _ = host::reveal_view(VIEW_ID);
-                Self::push_to_view(&json!({
-                    "push": { "action": "toggleCanvas" }
-                }));
-                Ok(None)
-            }
             _ => Err(Error::NotFound(format!("unknown command: {id}"))),
         }
     }
