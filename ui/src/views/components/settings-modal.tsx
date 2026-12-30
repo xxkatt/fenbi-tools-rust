@@ -38,7 +38,10 @@ const DIM_PRESET: TSetting = {
 };
 
 export const SettingsModal: React.FC = () => {
-  const [messageApi, messageHolder] = message.useMessage();
+  const [messageApi, messageHolder] = message.useMessage({
+    top: 38,
+    maxCount: 1,
+  });
   const { setting, setSetting } = useSetting();
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<TSetting>({});
@@ -67,9 +70,11 @@ export const SettingsModal: React.FC = () => {
           openModal();
         }
         if (incoming.command === "settingsUpdated") {
-          messageApi.success(
-            (incoming.data as { message?: string })?.message || "设置已保存",
-          );
+          messageApi.success({
+            content:
+              (incoming.data as { message?: string })?.message || "设置已保存",
+            duration: 1.2,
+          });
         }
       },
       [messageApi, openModal],

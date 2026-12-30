@@ -1,4 +1,5 @@
 import * as React from "react";
+import { PauseCircleOutlined, PlayCircleOutlined } from "@ant-design/icons";
 import { Button, Modal, Pagination, Spin } from "antd";
 import { RadioChangeEvent } from "antd/es/radio";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -11,7 +12,7 @@ import {
 } from "../types";
 import { QuestionItem } from "../components/question-item";
 import { QuestionCollections } from "../components/question-collection";
-import CanvasDrawing from "../components/canvas-drawing";
+import { useDisguise } from "../components/disguise";
 import { getVscodeApi } from "../utils/vscodeApi";
 import { SELECTENUM } from "../utils/constant";
 import { useVscodeMessage } from "../hooks/useVscodeMessage";
@@ -60,8 +61,10 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
   >([]);
   const answerTimerRef = React.useRef(Date.now());
   const pausedAtRef = React.useRef<number | null>(null);
+  const disguisePausedRef = React.useRef(false);
   const studyTimer = useStudyTimer();
   const [isPaused, setIsPaused] = React.useState(false);
+  const { disguiseEnabled } = useDisguise();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -110,6 +113,7 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
   const onBack = () => {
     studyTimer.destroy();
     pausedAtRef.current = null;
+    disguisePausedRef.current = false;
     setIsPaused(false);
     navigate(-1);
   };
@@ -117,19 +121,43 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
   const onPause = () => {
     if (!studyTimer.isRunning) return;
     pausedAtRef.current = Date.now();
+    disguisePausedRef.current = false;
     studyTimer.pause();
     setIsPaused(true);
   };
 
   const onResume = () => {
     const pausedAt = pausedAtRef.current;
-    if (pausedAt === null) return;
-
-    answerTimerRef.current += Date.now() - pausedAt;
-    pausedAtRef.current = null;
+    if (pausedAt !== null) {
+      answerTimerRef.current += Date.now() - pausedAt;
+      pausedAtRef.current = null;
+    }
+    disguisePausedRef.current = false;
     studyTimer.resume();
     setIsPaused(false);
   };
+
+  React.useEffect(() => {
+    if (disguiseEnabled) {
+      if (viewMode === "question" && studyTimer.isRunning && !isPaused) {
+        pausedAtRef.current = Date.now();
+        disguisePausedRef.current = true;
+        studyTimer.pause();
+      }
+      return;
+    }
+    if (disguisePausedRef.current) {
+      disguisePausedRef.current = false;
+      const pausedAt = pausedAtRef.current;
+      if (pausedAt !== null) {
+        answerTimerRef.current += Date.now() - pausedAt;
+        pausedAtRef.current = null;
+      }
+      if (viewMode === "question" && !isPaused) {
+        studyTimer.resume();
+      }
+    }
+  }, [disguiseEnabled, isPaused, studyTimer, viewMode]);
 
   const getAnswerTime = React.useCallback(() => {
     const now = Date.now();
@@ -260,20 +288,24 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
       <Spin tip="加载中..." spinning={loading}>
         <div className="question-container">
           <div className="top-bar">
-            <Button type="text" onClick={onBack}>
-              返回上一页
+            <Button size="small" type="text" onClick={onBack}>
+              ‹ 返回
             </Button>
             {studyTimer.isStarted && viewMode === "question" && (
               <Button
+                size="small"
                 className="study-timer-button"
                 type="text"
-                onClick={onPause}
-                disabled={isPaused || loading}
-                aria-label="暂停计时"
+                icon={isPaused ? <PlayCircleOutlined /> : <PauseCircleOutlined />}
+                onClick={isPaused ? onResume : onPause}
+                disabled={loading}
+                title={isPaused ? "点击继续计时" : "点击暂停计时"}
+                aria-label={isPaused ? "继续计时" : "暂停计时"}
               >
                 {formatStudyTime(studyTimer.elapsedSeconds)}
               </Button>
             )}
+            <span className="top-bar-spacer" />
             {viewMode === "question" && (
               <Button
                 size="small"
@@ -342,8 +374,6 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
               />
             </div>
           )}
-
-          <CanvasDrawing shortcutsEnabled={!loading && !isPaused} />
         </div>
       </Spin>
 
@@ -351,17 +381,21 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
       <Modal
         open={isPaused}
         centered
+        width="calc(100% - 24px)"
+        style={{ maxWidth: 300 }}
         closable={false}
         maskClosable={false}
         keyboard={false}
-        title="做题已暂停"
+        title="计时已暂停"
         footer={
-          <Button type="primary" onClick={onResume}>
+          <Button size="small" type="primary" onClick={onResume}>
             继续做题
           </Button>
         }
       >
-        <div>计时已暂停，继续后可以恢复答题。</div>
+        <div style={{ opacity: 0.8 }}>
+          已用时 {formatStudyTime(studyTimer.elapsedSeconds)}，点击继续后恢复答题与计时。
+        </div>
       </Modal>
     </div>
   );
