@@ -1,0 +1,94 @@
+id = "xxkatt.fenbi-tools"
+name = "Fenbi Tools"
+version = "0.1.0"
+description = """面向 OpenIDEA 的非官方粉笔学习辅助插件，使用 Rust (WASM) 负责平台集成、安全网络代理、题库路由、本地判分与状态存储，内嵌 React 答题工作台。
+
+支持功能：
+- 多科目题库：行测、申论、公安专业、事业编职测/公基、综合应用能力、公务员及事业单位面试（科目入口随账号所选考试显示，地区沿用粉笔官网）。
+- 刷题模式：知识点练习、快速练习、按年份智能组卷、历年真题、调整每组题量、继续未完成练习。
+- 作答体验：整页/逐题答题、单选/多选、选项排除线、暂停计时、题目图片自动代理加载、申论文字作答、交卷报告、答案解析及历史回看。
+- 错题与收藏：错题知识点树、分页重练（答对自动移出错题本）、收藏/取消收藏与收藏重练（不移除错题）、题目统计。
+- 申论与面试：申论历年真题预览（材料、参考答案、补充解析），面试题目、笔记、示范作答及内置 HLS 音视频解析播放。
+- 辅助工具：画板（Ctrl/Cmd+H）、伪装模式（Ctrl/Cmd+K）与自定义主题配色。
+
+使用方法：
+1. 在粉笔官网登录，进入所需题库并选好考试地区。
+2. 打开右侧「Fenbi」工具窗口，点击顶部「账号设置」或运行命令「Fenbi Tools: 设置粉笔 Cookie」填写自己的粉笔 Cookie（也可在「设置 › 插件 › Fenbi Tools」中填写）。
+3. Cookie 保存在系统钥匙串中，插件代码无法读回明文，仅在向粉笔官方接口发起请求时由宿主注入。
+
+免责声明：
+本插件为个人开发的非官方学习辅助工具，与粉笔及其关联公司不存在任何官方关系、授权关系或合作关系。本插件不绕过登录、会员权限、验证码或风控措施，仅响应用户主动触发的请求。"""
+authors = ["xxkatt"]
+license = "PolyForm-Noncommercial-1.0.0"
+icon = "icon.svg"
+icon-dark = "icon_dark.svg"
+change-notes = """0.1.0
+- 首个 OpenIDEA Rust (WASM) 版本
+- 完整支持行测、申论、公安专业、事业编职测/公基、综合应用能力及面试题库
+- 支持知识点练习、快速练习、智能组卷、历年真题、错题分页重练、我的收藏、申论真题预览与面试音视频播放
+- 通过系统钥匙串安全保存 Cookie，内置图片与 HLS 媒体代理适配 OpenIDEA 沙箱 WebView
+- 支持画板、伪装模式与外观设置持久化"""
+categories = ["tools"]
+engines.openidea = "^1.19"
+wasm = "dist/plugin.wasm"
+activation = ["on-view:fenbi", "on-command:*"]
+
+[capabilities]
+required = ["storage", "secrets", "net:*.fenbi.com", "net:*.fbstatic.cn"]
+optional = ["net:*.fbcontent.cn"]
+
+[capabilities.reasons]
+"storage" = "保存外观配置、答题模式与本地练习会话状态。"
+"secrets" = "在系统钥匙串中安全保存粉笔 Cookie，仅在请求粉笔官方接口时由宿主注入请求头。"
+"net:*.fenbi.com" = "访问粉笔题库、课程、解析与直播媒体官方接口。"
+"net:*.fbstatic.cn" = "加载粉笔静态题干、解析数据、题目配图与面试音视频分片。"
+"net:*.fbcontent.cn" = "加载部分托管在粉笔内容 CDN 上的题目配图。"
+
+[[contributes.secrets]]
+name = "cookie"
+label = "粉笔 Cookie"
+description = "从粉笔官网登录后复制的 Cookie，保存在系统钥匙串中，仅发送至粉笔官方接口。"
+
+[[contributes.views]]
+id = "fenbi"
+title = "Fenbi"
+icon = "icon.svg"
+location = "right"
+web = "web/index.html"
+
+[[contributes.commands]]
+id = "open"
+title = "Fenbi Tools: 打开刷题面板"
+category = "Fenbi Tools"
+
+[[contributes.commands]]
+id = "set-cookie"
+title = "Fenbi Tools: 设置粉笔 Cookie"
+category = "Fenbi Tools"
+
+[[contributes.commands]]
+id = "clear-cookie"
+title = "Fenbi Tools: 清除粉笔 Cookie"
+category = "Fenbi Tools"
+
+[[contributes.commands]]
+id = "toggle-disguise"
+title = "Fenbi Tools: 切换伪装模式"
+category = "Fenbi Tools"
+
+[[contributes.commands]]
+id = "toggle-canvas"
+title = "Fenbi Tools: 切换画板"
+category = "Fenbi Tools"
+
+[[contributes.menus]]
+menu = "tools"
+command = "open"
+
+[[contributes.menus]]
+menu = "tools"
+command = "set-cookie"
+
+[[contributes.menus]]
+menu = "tools"
+command = "clear-cookie"

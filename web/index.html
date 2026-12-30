@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fenbi Tools</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      font-family: var(--openidea-font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+      font-size: var(--openidea-font-size, 13px);
+      background: var(--openidea-bg, #21222b);
+      color: var(--openidea-fg, #ffffff);
+    }
+    .fenbi-host-ui,
+    .fenbi-host-ui * {
+      box-sizing: border-box;
+      font-family: var(--openidea-font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .fenbi-host-ui[hidden] {
+      display: none !important;
+    }
+    #fenbi-host-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--openidea-bg-elevated, #1c1d24);
+      border-bottom: 1px solid var(--openidea-border, rgba(255, 255, 255, 0.12));
+      color: var(--openidea-fg, #ffffff);
+      user-select: none;
+    }
+    .fenbi-bar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--openidea-border, rgba(255, 255, 255, 0.18));
+      background: transparent;
+      color: var(--openidea-fg, #ffffff);
+      font-size: 12px;
+      cursor: pointer;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .fenbi-bar-btn:hover {
+      background: var(--openidea-bg-hover, rgba(255, 255, 255, 0.1));
+    }
+    .fenbi-bar-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .fenbi-bar-btn-primary {
+      background: var(--openidea-accent, #3574f0);
+      border-color: var(--openidea-accent, #3574f0);
+      color: var(--openidea-fg-on-accent, #ffffff);
+    }
+    .fenbi-bar-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: var(--openidea-accent, #3574f0);
+    }
+    .fenbi-bar-btn-danger {
+      color: var(--openidea-danger, #ff6b6b);
+      border-color: rgba(255, 107, 107, 0.4);
+    }
+    .fenbi-bar-btn-danger:hover:not(:disabled) {
+      background: rgba(255, 107, 107, 0.12);
+    }
+    .fenbi-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--openidea-fg-muted, #8c8c8c);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .fenbi-status-dot[data-signed-in="true"] {
+      background: var(--openidea-success, #30c9a1);
+    }
+    .fenbi-bar-spacer {
+      flex: 1;
+    }
+    .fenbi-bar-status {
+      font-size: 11px;
+      color: var(--openidea-fg-muted, #9aa0a6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #fenbi-unsigned-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(250, 173, 20, 0.12);
+      border-bottom: 1px solid rgba(250, 173, 20, 0.35);
+      color: var(--openidea-fg, #ffffff);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    #fenbi-toast {
+      position: fixed;
+      top: 42px;
+      left: 10px;
+      right: 10px;
+      z-index: 3000;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #ffffff;
+      background: #2f3342;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      word-break: break-word;
+    }
+    #fenbi-toast[data-tone="success"] {
+      background: #173a32;
+      border-color: #30c9a1;
+      color: #d7fff2;
+    }
+    #fenbi-toast[data-tone="error"] {
+      background: #421d22;
+      border-color: #ff5c63;
+      color: #ffd9dc;
+    }
+    #fenbi-cookie-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.58);
+    }
+    .fenbi-modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 8px;
+      background: var(--openidea-bg-elevated, #1e1f26);
+      color: var(--openidea-fg, #ffffff);
+      border: 1px solid var(--openidea-border, rgba(255, 255, 255, 0.16));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fenbi-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fenbi-modal-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--openidea-fg-strong, var(--openidea-fg, #ffffff));
+    }
+    .fenbi-modal-close {
+      border: none;
+      background: transparent;
+      color: var(--openidea-fg-muted, #9aa0a6);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .fenbi-modal-close:hover {
+      background: var(--openidea-bg-hover, rgba(255, 255, 255, 0.1));
+      color: var(--openidea-fg, #ffffff);
+    }
+    .fenbi-modal-hint {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--openidea-fg-muted, #b4b9c2);
+      margin: 0;
+    }
+    #fenbi-cookie-input {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--openidea-border, rgba(255, 255, 255, 0.22));
+      background: var(--openidea-bg-input, #14151a);
+      color: var(--openidea-fg, #ffffff);
+      font-family: var(--openidea-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 12px;
+      line-height: 1.45;
+      outline: none;
+    }
+    #fenbi-cookie-input:focus {
+      border-color: var(--openidea-focus-ring, var(--openidea-accent, #3574f0));
+    }
+    #fenbi-cookie-input::placeholder {
+      color: var(--openidea-fg-muted, #7f8694);
+    }
+    .fenbi-modal-meta {
+      font-size: 11px;
+      color: var(--openidea-fg-muted, #9aa0a6);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #fenbi-cookie-feedback {
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 7px 9px;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+    #fenbi-cookie-feedback[data-tone="error"] {
+      background: rgba(255, 77, 79, 0.14);
+      border: 1px solid rgba(255, 77, 79, 0.45);
+      color: #ff9c9e;
+    }
+    #fenbi-cookie-feedback[data-tone="info"] {
+      background: rgba(53, 116, 240, 0.14);
+      border: 1px solid rgba(53, 116, 240, 0.35);
+      color: var(--openidea-fg, #ffffff);
+    }
+    .fenbi-modal-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    #loading {
+      padding: 16px;
+      color: var(--openidea-fg-muted, #9aa0a6);
+      font-size: 13px;
+    }
+    #root {
+      min-height: calc(100vh - 38px);
+    }
+    img[data-fenbi-src] {
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="fenbi-host-bar" class="fenbi-host-ui" role="toolbar" aria-label="Fenbi Tools">
+    <button id="fenbi-btn-account" class="fenbi-bar-btn" type="button" title="设置或更新粉笔 Cookie（保存至系统钥匙串）">
+      <span id="fenbi-status-dot" class="fenbi-status-dot" data-signed-in="false"></span>
+      <span>账号设置</span>
+    </button>
+    <button id="fenbi-btn-refresh" class="fenbi-bar-btn" type="button" title="刷新账号状态并重新加载题库">刷新</button>
+    <button id="fenbi-btn-disguise" class="fenbi-bar-btn" type="button" title="切换伪装模式（Ctrl/Cmd+K）">伪装</button>
+    <span class="fenbi-bar-spacer"></span>
+    <span id="fenbi-bar-status" class="fenbi-bar-status">未配置 Cookie</span>
+  </div>
+
+  <div id="fenbi-unsigned-banner" class="fenbi-host-ui" hidden>
+    <span>尚未配置粉笔 Cookie，粘贴后即可加载题库与刷题记录。</span>
+    <button id="fenbi-banner-setup" class="fenbi-bar-btn fenbi-bar-btn-primary" type="button">粘贴 Cookie</button>
+  </div>
+
+  <div id="fenbi-toast" class="fenbi-host-ui" role="status" aria-live="polite" hidden title="点击关闭提示"></div>
+
+  <div id="fenbi-cookie-modal" class="fenbi-host-ui" role="dialog" aria-modal="true" aria-labelledby="fenbi-cookie-modal-title" hidden>
+    <div class="fenbi-modal-card">
+      <div class="fenbi-modal-header">
+        <span id="fenbi-cookie-modal-title" class="fenbi-modal-title">设置粉笔 Cookie</span>
+        <button id="fenbi-cookie-close" class="fenbi-modal-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="fenbi-modal-hint">
+        在浏览器登录 <strong>www.fenbi.com</strong> 后打开开发者工具 → Network，复制任意 <code>tiku.fenbi.com</code> 请求头中的 <strong>Cookie</strong> 值粘贴到下方（自动清理换行与 <code>Cookie:</code> 前缀，加密保存至系统钥匙串）。
+      </p>
+      <textarea
+        id="fenbi-cookie-input"
+        rows="6"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="粘贴完整 Cookie，例如：sess=...; userid=...; persistent=..."
+      ></textarea>
+      <div class="fenbi-modal-meta">
+        <span id="fenbi-cookie-hint-status">Cmd/Ctrl + Enter 快速保存</span>
+        <span id="fenbi-cookie-count">0 字符</span>
+      </div>
+      <div id="fenbi-cookie-feedback" hidden></div>
+      <div class="fenbi-modal-footer">
+        <button id="fenbi-cookie-clear" class="fenbi-bar-btn fenbi-bar-btn-danger" type="button" hidden>清除 Cookie</button>
+        <span class="fenbi-bar-spacer"></span>
+        <button id="fenbi-cookie-cancel" class="fenbi-bar-btn" type="button">取消</button>
+        <button id="fenbi-cookie-save" class="fenbi-bar-btn fenbi-bar-btn-primary" type="button">保存并加载</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading">正在打开粉笔工作台…</div>
+  <div id="root"></div>
+  <script src="bridge.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
