@@ -524,16 +524,6 @@ export const Detail = () => {
                 </Button>
               </div>
             )}
-
-          {page == 1 && (
-            <Button
-              size="small"
-              type="primary"
-              onClick={onSubmit}
-            >
-              交卷
-            </Button>
-          )}
         </div>
       </Spin>
 

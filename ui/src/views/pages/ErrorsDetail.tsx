@@ -351,16 +351,6 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
             })}
           </QuestionCollections>
 
-          {viewMode === "question" && (
-            <Button
-              size="small"
-              type="primary"
-              onClick={onSubmit}
-            >
-              交卷
-            </Button>
-          )}
-
           {total > errorPageSize && (
             <div className="error-practice-pagination">
               <Pagination
