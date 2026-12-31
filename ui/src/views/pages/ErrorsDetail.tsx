@@ -12,6 +12,7 @@ import {
 } from "../types";
 import { QuestionItem } from "../components/question-item";
 import { QuestionCollections } from "../components/question-collection";
+import { PauseModal } from "../components/pause-modal";
 import { useDisguise } from "../components/disguise";
 import { getVscodeApi } from "../utils/vscodeApi";
 import { SELECTENUM } from "../utils/constant";
@@ -59,12 +60,9 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
   const [currentQuestionIds, setCurrentQuestionIds] = React.useState<
     Array<number | string>
   >([]);
-  const answerTimerRef = React.useRef(Date.now());
-  const pausedAtRef = React.useRef<number | null>(null);
-  const disguisePausedRef = React.useRef(false);
-  const studyTimer = useStudyTimer();
-  const [isPaused, setIsPaused] = React.useState(false);
   const { disguiseEnabled } = useDisguise();
+  const studyTimer = useStudyTimer({ disguised: disguiseEnabled });
+  const isPaused = studyTimer.isPaused;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -112,67 +110,22 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
 
   const onBack = () => {
     studyTimer.destroy();
-    pausedAtRef.current = null;
-    disguisePausedRef.current = false;
-    setIsPaused(false);
     navigate(-1);
   };
 
   const onPause = () => {
     if (!studyTimer.isRunning) return;
-    pausedAtRef.current = Date.now();
-    disguisePausedRef.current = false;
     studyTimer.pause();
-    setIsPaused(true);
   };
 
   const onResume = () => {
-    const pausedAt = pausedAtRef.current;
-    if (pausedAt !== null) {
-      answerTimerRef.current += Date.now() - pausedAt;
-      pausedAtRef.current = null;
-    }
-    disguisePausedRef.current = false;
     studyTimer.resume();
-    setIsPaused(false);
   };
-
-  React.useEffect(() => {
-    if (disguiseEnabled) {
-      if (viewMode === "question" && studyTimer.isRunning && !isPaused) {
-        pausedAtRef.current = Date.now();
-        disguisePausedRef.current = true;
-        studyTimer.pause();
-      }
-      return;
-    }
-    if (disguisePausedRef.current) {
-      disguisePausedRef.current = false;
-      const pausedAt = pausedAtRef.current;
-      if (pausedAt !== null) {
-        answerTimerRef.current += Date.now() - pausedAt;
-        pausedAtRef.current = null;
-      }
-      if (viewMode === "question" && !isPaused) {
-        studyTimer.resume();
-      }
-    }
-  }, [disguiseEnabled, isPaused, studyTimer, viewMode]);
-
-  const getAnswerTime = React.useCallback(() => {
-    const now = Date.now();
-    const time = Math.max(
-      0,
-      Math.floor((now - answerTimerRef.current) / 1000),
-    );
-    answerTimerRef.current = now;
-    return time;
-  }, []);
 
   const onAnswerChange = (event: RadioChangeEvent, item: TQuestionItem) => {
     if (viewMode !== "question") return;
 
-    const time = getAnswerTime();
+    const time = studyTimer.consumeAnswerSeconds();
 
     setQuestionData((prev) => {
       if (!prev?.questions) return prev;
@@ -214,8 +167,6 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
       onOk: () => {
         const totalTime = studyTimer.getElapsedSeconds();
         studyTimer.destroy();
-        pausedAtRef.current = null;
-        setIsPaused(false);
         setLoading(true);
         vscode.postMessage({
           command: "gradePractice",
@@ -260,8 +211,8 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
       setCurrentQuestionIds(pagination.questionIds || []);
       setTotal(Number(pagination.total) || data.questionCount || 0);
       setCurrentPage(Number(pagination.page) || currentPage);
-      answerTimerRef.current = Date.now();
       studyTimer.start();
+      studyTimer.resetAnswerTimer();
     }
 
     if (message.command === "practiceGraded") showSolution(message.data as TSolutionData);
@@ -269,8 +220,6 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
 
   function showSolution(data: TSolutionData) {
     studyTimer.destroy();
-    pausedAtRef.current = null;
-    setIsPaused(false);
     setViewMode("solution");
     setSolutionData(data);
   }
@@ -368,25 +317,12 @@ export const ErrorsDetail = ({ collection = false }: { collection?: boolean }) =
       </Spin>
 
       {contextHolder}
-      <Modal
+      <PauseModal
         open={isPaused}
-        centered
-        width="calc(100% - 24px)"
-        style={{ maxWidth: 300 }}
-        closable={false}
-        maskClosable={false}
-        keyboard={false}
-        title="计时已暂停"
-        footer={
-          <Button size="small" type="primary" onClick={onResume}>
-            继续做题
-          </Button>
-        }
-      >
-        <div style={{ opacity: 0.8 }}>
-          已用时 {formatStudyTime(studyTimer.elapsedSeconds)}，点击继续后恢复答题与计时。
-        </div>
-      </Modal>
+        reason={studyTimer.pauseReason}
+        elapsedSeconds={studyTimer.elapsedSeconds}
+        onResume={onResume}
+      />
     </div>
   );
 };
