@@ -68,3 +68,5 @@ credentials.json
 !.vscode/settings.json
 .idea/
 .openidea/
+
+AGENTS.md
