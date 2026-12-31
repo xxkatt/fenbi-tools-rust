@@ -1,6 +1,6 @@
 import { Button, Flex } from "antd";
 import * as React from "react";
-import * as dayjs from "dayjs";
+import dayjs from "dayjs";
 import { useNavigate } from "react-router-dom";
 import { HistoryExercise } from "../types";
 
