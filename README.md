@@ -39,7 +39,7 @@ Rust (WASM) 负责 OpenIDEA 平台集成、系统钥匙串 Cookie 注入、沙�
 - **无排行榜与编辑器注释侵入**：不接入任何第三方排行榜服务，不向非粉笔域名上报任何用户数据；仅使用右侧工具窗口，不修改源码文件。
 - **Cookie 零明文回读**：Cookie 通过 OpenIDEA `secrets` 保存在系统钥匙串中，仅在请求 `tiku.fenbi.com`、`ke.fenbi.com`、`live.fenbi.com` 时由宿主以 `{{secret:cookie}}` 占位符注入请求头，WASM 代码与前端页面均无法读取明文 Cookie，CDN 图片与公开分片请求不携带 Cookie。
 - **沙箱 WebView 适配**：针对 OpenIDEA 严格的沙箱 CSP，前端图片与面试 HLS/音视频分片统一经由 Rust 后端白名单域名校验后通过视图消息桥接加载。
-- **可复现前端构建**：`web/main.js` 直接由本仓库 `ui/src/` 经 `npm --prefix ui run build` 构建；`web/hls.min.js` 为未修改的上游 `hls.js`（Apache-2.0，许可见 `licenses/`）。
+- **可复现前端构建**：`web/main.js` 与 `web/main.css` 直接由本仓库 `ui/src/` 经 `npm --prefix ui run build` 构建；`web/hls.min.js` 为未修改的上游 `hls.js`（Apache-2.0，许可见 `licenses/`）。
 - **状态持久化**：外观设置、伪装界面状态及进行中的错题/收藏练习会话保存在 `host::storage`，在 WASM 实例空闲回收后仍可正常恢复判分。
 
 ## 开发与构建

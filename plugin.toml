@@ -1,6 +1,6 @@
 id = "xxkatt.fenbi-tools"
 name = "Fenbi Tools"
-version = "0.1.0"
+version = "0.1.1"
 description = """面向 OpenIDEA 的非官方粉笔学习辅助插件，使用 Rust (WASM) 负责平台集成、安全网络代理、题库路由、本地判分与状态存储，内嵌 React 答题工作台。
 
 支持功能：
@@ -22,7 +22,10 @@ authors = ["xxkatt"]
 license = "PolyForm-Noncommercial-1.0.0"
 icon = "icon.svg"
 icon-dark = "icon_dark.svg"
-change-notes = """0.1.0
+change-notes = """0.1.1
+- 修复行测等科目首页专项目录无法显示及箭头未对齐的问题
+
+0.1.0
 - 首个 OpenIDEA Rust (WASM) 版本
 - 完整支持行测、申论、公安专业、事业编职测/公基、综合应用能力及面试题库
 - 支持知识点练习、快速练习、智能组卷、历年真题、错题分页重练、我的收藏、申论真题预览与面试音视频播放
