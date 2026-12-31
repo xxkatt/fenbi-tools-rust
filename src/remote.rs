@@ -7,6 +7,7 @@ pub const TIKU: &str = "https://tiku.fenbi.com";
 pub const KE: &str = "https://ke.fenbi.com";
 pub const OLD: &str = "app=web&kav=100&av=121&hav=100&version=3.0.0.0";
 pub const NOW: &str = "app=web&kav=125&av=127&hav=125&version=3.0.0.0";
+pub const HOME: &str = "app=web&kav=131&av=143&hav=128&version=3.0.0.0";
 pub const COMB: &str = "kav=121&av=121&hav=121&app=web";
 pub const VIDEO: &str = "kav=100&av=100&hav=100&app=web";
 

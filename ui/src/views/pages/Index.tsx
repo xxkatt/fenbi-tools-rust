@@ -256,7 +256,7 @@ export const Home = () => {
           const data = incoming.data as {
             favoriteQuizLocationName?: string;
             favoriteQuizCoursePrefixes?: string[];
-            menu?: CategoryNode[];
+            menu?: CategoryNode[] | Record<string, unknown>;
             cacheResult?: {
               keypointIds?: Array<number | string>;
               combineKey?: string;
@@ -264,8 +264,18 @@ export const Home = () => {
           };
           setFavoriteQuizLocationName(data.favoriteQuizLocationName || "");
           setFavoriteQuizCoursePrefixes(data.favoriteQuizCoursePrefixes || []);
+          const rawMenu = data.menu;
+          const menuNodes = Array.isArray(rawMenu)
+            ? rawMenu
+            : Array.isArray(
+                  (rawMenu as { data?: { baseKeypointVOS?: CategoryNode[] } })
+                    ?.data?.baseKeypointVOS,
+                )
+              ? ((rawMenu as { data: { baseKeypointVOS: CategoryNode[] } }).data
+                  .baseKeypointVOS)
+              : [];
           const _data = modifyArrayToTree(
-            data.menu || [],
+            menuNodes,
             data.cacheResult || {},
             treeClick,
           );
@@ -426,7 +436,11 @@ export const Home = () => {
               )}
             </div>
 
-            <CustomTree treeData={treeData} />
+            {treeData.length > 0 ? (
+              <CustomTree treeData={treeData} />
+            ) : !loading ? (
+              <div className="home-subtle-note">暂无专项目录</div>
+            ) : null}
           </div>
         </div>
       </Spin>

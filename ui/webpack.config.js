@@ -1,4 +1,5 @@
 const path = require("path");
+const MinimizerPlugin = require("minimizer-webpack-plugin");
 // const { BundleAnalyzerPlugin } = require("webpack-bundle-analyzer");
 
 module.exports = {
@@ -27,6 +28,11 @@ module.exports = {
     //   maxSize: 244000,
     // },
     minimize: true,
+    minimizer: [
+      new MinimizerPlugin({
+        minify: MinimizerPlugin.terserMinify,
+      }),
+    ],
     // minimizer: [
     //   new TerserPlugin({
     //     extractComments: false,

@@ -1,7 +1,7 @@
 use crate::json_util::{
     array, at, choice, first, ids, need, now_millis, number, text, url_encode, query,
 };
-use crate::remote::{COMB, NOW, OLD, TIKU, Transport, content_uri};
+use crate::remote::{COMB, HOME, NOW, OLD, TIKU, Transport, content_uri};
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 
@@ -64,22 +64,6 @@ pub fn init(transport: &dyn Transport, cat: &str, signed_in: bool) -> Result<Val
         return Ok(Value::Object(out));
     }
 
-    let prefix = if cat == "zhyynl" { "sydw" } else { cat };
-    let menu_path = match cat {
-        "shenlun" => format!("/pdpg/categories?{OLD}"),
-        "zhyynl" => format!("/etRuleQuestion/categories?{OLD}"),
-        "sydwms" | "gwyms" => format!("/categories?filter=giant&{NOW}"),
-        _ => format!("/categories?filter=keypoint&{OLD}"),
-    };
-    let menu = transport.call_json("GET", &format!("{}{menu_path}", api(cat)?), None)?;
-    let cache = transport.call_json(
-        "GET",
-        &format!("{}/category-exercises-unfinished?{OLD}", api(prefix)?),
-        None,
-    )?;
-    out.insert("menu".into(), menu);
-    out.insert("cacheResult".into(), cache);
-
     let fav = if matches!(cat, "syzc" | "sydw" | "zhyynl" | "sydwms") {
         "sydw"
     } else {
@@ -95,6 +79,10 @@ pub fn init(transport: &dyn Transport, cat: &str, signed_in: bool) -> Result<Val
         &fav_res
     };
     let quiz_id = text(info, &["currentQuizVO", "quizId"]);
+    let fav_exam = first(
+        at(info, &["currentQuizVO"]),
+        &["examCategoryId", "examCatId"],
+    );
     let mut prefixes = Vec::new();
     let mut seen_prefixes = HashSet::new();
     for item in array(info, &["courseVOList"]) {
@@ -116,7 +104,108 @@ pub fn init(transport: &dyn Transport, cat: &str, signed_in: bool) -> Result<Val
         }
     }
     out.insert("favoriteQuizCoursePrefixes".into(), json!(prefixes));
+
+    let prefix = if cat == "zhyynl" { "sydw" } else { cat };
+    let menu = fetch_menu(transport, cat, &fav_exam)?;
+    let cache = transport.call_json(
+        "GET",
+        &format!("{}/category-exercises-unfinished?{OLD}", api(prefix)?),
+        None,
+    )?;
+    out.insert("menu".into(), Value::Array(menu));
+    out.insert("cacheResult".into(), cache);
     Ok(Value::Object(out))
+}
+
+fn extract_menu_nodes(value: &Value) -> Vec<Value> {
+    if let Some(items) = value.as_array() {
+        return items.clone();
+    }
+    const PATHS: &[&[&str]] = &[
+        &["data", "baseKeypointVOS"],
+        &["baseKeypointVOS"],
+        &["data", "categories"],
+        &["data", "datas"],
+        &["data", "list"],
+        &["data"],
+        &["categories"],
+        &["datas"],
+        &["list"],
+    ];
+    for path in PATHS {
+        let items = array(value, path);
+        if !items.is_empty() {
+            return items.to_vec();
+        }
+    }
+    Vec::new()
+}
+
+fn fetch_menu(
+    transport: &dyn Transport,
+    cat: &str,
+    fallback_exam: &str,
+) -> Result<Vec<Value>, String> {
+    let base = api(cat)?;
+    match cat {
+        "shenlun" => {
+            let raw = transport.call_json("GET", &format!("{base}/pdpg/categories?{OLD}"), None)?;
+            Ok(extract_menu_nodes(&raw))
+        }
+        "zhyynl" => {
+            let raw = transport.call_json(
+                "GET",
+                &format!("{base}/etRuleQuestion/categories?{OLD}"),
+                None,
+            )?;
+            Ok(extract_menu_nodes(&raw))
+        }
+        "sydwms" | "gwyms" => {
+            let raw = transport.call_json(
+                "GET",
+                &format!("{base}/categories?filter=giant&{NOW}"),
+                None,
+            )?;
+            Ok(extract_menu_nodes(&raw))
+        }
+        _ => {
+            let current = optional_get(
+                transport,
+                &format!("{TIKU}/activity/userexamcategory/getCurrent?{NOW}"),
+            );
+            let mut exam = text(&current, &["data", "examCategoryId"]);
+            if exam.is_empty() {
+                exam = text(&current, &["examCategoryId"]);
+            }
+            if exam.is_empty() {
+                exam = fallback_exam.to_owned();
+            }
+            let mut home_url =
+                format!("{base}/categories/home?filter=keypoint&{HOME}&deviceId=&gav=2&apcId=0");
+            if !exam.is_empty() {
+                home_url.push('&');
+                home_url.push_str(&query(&[("examcatid", exam)]));
+            }
+            let home_result = transport.call_json("GET", &home_url, None);
+            if let Ok(raw) = &home_result {
+                let nodes = extract_menu_nodes(raw);
+                if !nodes.is_empty() {
+                    return Ok(nodes);
+                }
+            }
+            let legacy_url = format!("{base}/categories?filter=keypoint&{OLD}");
+            match transport.call_json("GET", &legacy_url, None) {
+                Ok(raw) => Ok(extract_menu_nodes(&raw)),
+                Err(legacy_err) => {
+                    if home_result.is_ok() {
+                        Ok(Vec::new())
+                    } else {
+                        Err(legacy_err)
+                    }
+                }
+            }
+        }
+    }
 }
 
 pub fn static_doc(

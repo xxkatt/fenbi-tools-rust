@@ -360,7 +360,7 @@ export interface SydwmsInterviewDetailPayload {
 export interface CategoryNode {
   id: number | string;
   name?: string;
-  children?: CategoryNode[];
+  children?: CategoryNode[] | null;
   childrenLabels?: CategoryNode[] | null;
   count?: number;
   answerCount?: number;

@@ -804,3 +804,161 @@ fn direct_cookie_save_clear_and_status_contracts() {
     let clear_evts = clear_reply["events"].as_array().unwrap();
     assert!(clear_evts.iter().any(|e| e["command"] == "accountStatus" && e["data"]["signedIn"] == false));
 }
+
+#[test]
+fn home_categories_unwraps_base_keypoint_vos_and_falls_back_to_legacy() {
+    struct HomeCategoriesTransport {
+        home_response: RefCell<Result<Value, String>>,
+        calls: RefCell<Vec<String>>,
+    }
+
+    impl Transport for HomeCategoriesTransport {
+        fn call_json(
+            &self,
+            _method: &str,
+            url: &str,
+            _body: Option<&Value>,
+        ) -> Result<Value, String> {
+            self.calls.borrow_mut().push(url.to_owned());
+            let parsed = Url::parse(url).map_err(|e| e.to_string())?;
+            let path = parsed.path();
+            if path.ends_with("/getCurrent") {
+                return Ok(json!({ "data": { "examCategoryId": 1000187 } }));
+            }
+            if path.ends_with("/categories/home") {
+                return self.home_response.borrow().clone();
+            }
+            if path.ends_with("/categories") {
+                return Ok(json!([{
+                    "id": 99,
+                    "name": "旧接口知识点",
+                    "count": 10,
+                    "answerCount": 2,
+                    "children": []
+                }]));
+            }
+            if path.ends_with("/category-exercises-unfinished") {
+                return Ok(json!({}));
+            }
+            if path.ends_with("/getCourseSetFavoriteQuiz") {
+                return Ok(json!({
+                    "data": {
+                        "currentQuizVO": { "quizId": 31 },
+                        "favoriteQuizVO": [{ "id": 31, "name": "江苏省考（A类）" }],
+                        "courseVOList": [{ "prefix": "xingce" }]
+                    }
+                }));
+            }
+            Ok(json!({ "code": 0 }))
+        }
+
+        fn call_form(&self, _url: &str, _form_body: &str) -> Result<Value, String> {
+            Ok(json!({}))
+        }
+
+        fn fetch_raw(
+            &self,
+            _url: &str,
+            _headers: &[(String, String)],
+            _with_cookie: bool,
+            _timeout_ms: u32,
+        ) -> Result<RawResponse, String> {
+            Err("unused".to_owned())
+        }
+    }
+
+    let env = Fixture::new();
+    let mut controller = Controller::new();
+
+    // 1. Primary path: /categories/home with examcatid returns wrapped data.baseKeypointVOS
+    let transport = HomeCategoriesTransport {
+        home_response: RefCell::new(Ok(json!({
+            "code": 1,
+            "data": {
+                "baseKeypointVOS": [
+                    {
+                        "id": 833060,
+                        "name": "政治理论",
+                        "count": 2515,
+                        "answerCount": 0,
+                        "children": [
+                            {
+                                "id": 625954,
+                                "name": "马克思主义",
+                                "count": 390,
+                                "answerCount": 0,
+                                "children": null
+                            }
+                        ]
+                    },
+                    {
+                        "id": 1002,
+                        "name": "数量关系",
+                        "count": 3971,
+                        "answerCount": 30,
+                        "children": []
+                    }
+                ],
+                "version": "31_ex_4421216816_35254",
+                "showStyle": 0
+            },
+            "msg": "获取成功"
+        }))),
+        calls: RefCell::new(Vec::new()),
+    };
+
+    let events = controller.dispatch(
+        &transport,
+        &env,
+        &json!({ "command": "pageInit", "postData": { "categoryId": "xingce" } }),
+    );
+    let init_data = events
+        .iter()
+        .find(|e| text(e, &["command"]) == "init")
+        .map(|e| at(e, &["data"]))
+        .expect("init event");
+    let menu = array(init_data, &["menu"]);
+    assert_eq!(menu.len(), 2);
+    assert_eq!(text(&menu[0], &["name"]), "政治理论");
+    assert_eq!(text(&menu[1], &["name"]), "数量关系");
+    assert_eq!(number(&menu[1], 0, &["answerCount"]), 30);
+    assert!(transport.calls.borrow().iter().any(|u| {
+        u.contains("/api/xingce/categories/home?")
+            && u.contains("filter=keypoint")
+            && u.contains("kav=131")
+            && u.contains("gav=2")
+            && u.contains("examcatid=1000187")
+    }));
+    assert!(
+        !transport
+            .calls
+            .borrow()
+            .iter()
+            .any(|u| u.contains("/api/xingce/categories?")),
+        "legacy /categories should not be called when /categories/home succeeds"
+    );
+
+    // 2. Fallback path: /categories/home returns error or empty list -> falls back to legacy /categories
+    *transport.home_response.borrow_mut() = Err("HTTP 404".to_owned());
+    transport.calls.borrow_mut().clear();
+    let fallback_events = controller.dispatch(
+        &transport,
+        &env,
+        &json!({ "command": "pageInit", "postData": { "categoryId": "xingce" } }),
+    );
+    let fallback_init = fallback_events
+        .iter()
+        .find(|e| text(e, &["command"]) == "init")
+        .map(|e| at(e, &["data"]))
+        .expect("fallback init event");
+    let fallback_menu = array(fallback_init, &["menu"]);
+    assert_eq!(fallback_menu.len(), 1);
+    assert_eq!(text(&fallback_menu[0], &["name"]), "旧接口知识点");
+    assert!(
+        transport
+            .calls
+            .borrow()
+            .iter()
+            .any(|u| u.contains("/api/xingce/categories?filter=keypoint"))
+    );
+}

@@ -152,19 +152,62 @@
 .ant-tree,
 .ant-tree-list,
 .ant-tree-treenode,
-.ant-tree-node-content-wrapper {
+.ant-tree-switcher,
+.ant-tree-switcher *,
+.ant-tree-node-content-wrapper,
+.ant-tree-title,
+.ant-tree-iconEle,
+.tree-row-flex,
+.tree-row-name,
+.tree-row-count,
+.error-tree-node-title,
+.error-tree-node-text {
   background: transparent !important;
 }
 
 .ant-tree .ant-tree-treenode {
   padding: 1px 0 !important;
+  align-items: center !important;
+}
+
+.ant-tree .ant-tree-switcher {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  align-self: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  line-height: 1 !important;
+  border-radius: 4px;
+}
+
+.ant-tree .ant-tree-switcher::before {
+  display: none !important;
+}
+
+.ant-tree .ant-tree-switcher:not(.ant-tree-switcher-noop):hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.ant-tree .ant-tree-switcher .ant-tree-switcher-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px !important;
 }
 
 .ant-tree .ant-tree-node-content-wrapper {
+  display: flex !important;
+  align-items: center;
   padding: 1px 4px !important;
   border-radius: 4px;
   min-height: 24px;
   line-height: 22px;
+}
+
+.ant-tree .ant-tree-title {
+  flex: 1;
+  min-width: 0;
 }
 
 .ant-tree .ant-tree-node-content-wrapper:hover {

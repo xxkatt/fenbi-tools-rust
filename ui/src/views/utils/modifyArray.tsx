@@ -10,7 +10,11 @@ type NormalizedCategoryNode = CategoryNode & {
 };
 
 const normalizeNode = (item: CategoryNode): NormalizedCategoryNode => {
-  const children = item.children || item.childrenLabels || [];
+  const children = Array.isArray(item.children)
+    ? item.children
+    : Array.isArray(item.childrenLabels)
+      ? item.childrenLabels
+      : [];
   const count = item.count ?? item?.labelMeta?.paperCount ?? 0;
   const answerCount = item.answerCount ?? 0;
   return {
@@ -26,9 +30,14 @@ export const modifyArrayToTree = (
   cacheResult: CacheData = {},
   callback?: (item: CategoryNode, cacheResult: CacheData) => void,
 ): DataNode[] => {
+  if (!Array.isArray(arr)) return [];
+  const keypointIds = Array.isArray(cacheResult?.keypointIds)
+    ? cacheResult.keypointIds
+    : [];
+
   return arr.map((rawItem) => {
     const item = normalizeNode(rawItem);
-    const isContinue = cacheResult?.keypointIds?.includes(item.id);
+    const isContinue = keypointIds.includes(item.id);
 
     const actionBtn = (
       <Button
@@ -61,7 +70,7 @@ export const modifyArrayToTree = (
       key: item.id,
     };
 
-    if (item.children?.length) {
+    if (item.children.length > 0) {
       node.children = modifyArrayToTree(
         item.children,
         cacheResult,
